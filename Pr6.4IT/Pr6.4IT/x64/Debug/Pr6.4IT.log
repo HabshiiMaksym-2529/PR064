@@ -1,0 +1,6 @@
+﻿  Pr6.4IT.cpp
+E:\Документи\навчання\Pr6.x\PR064\PR064IT\Pr6.4IT\Pr6.4IT.cpp(97,6): error C2601: 'ZerosToEnd': local function definitions are illegal
+      E:\Документи\навчання\Pr6.x\PR064\PR064IT\Pr6.4IT\Pr6.4IT.cpp(80,22):
+      this line contains a '{' which has not yet been matched
+  
+E:\Документи\навчання\Pr6.x\PR064\PR064IT\Pr6.4IT\Pr6.4IT.cpp(80,22): error C1075: '{': no matching token found
