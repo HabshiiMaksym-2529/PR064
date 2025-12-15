@@ -1,116 +1,116 @@
 ﻿#include <iostream>
 #include <iomanip>
 #include <cmath>
+#include <ctime>
 
 using namespace std;
 
-void Input(double* a, int n);
-void Print(const double* a, int n);
-double MaxAbsElement(const double* a, int n);
-bool Sum(const double* a, int n, double& sum);
-void ZerosToEnd(double* a, int n);
+// Прототипи функцій
+void Input(double*& a, int n);
+void Print(double* a, int n);
+int MaxAbsIndex(double* a, int n);          // 1.1
+double Sum(double* a, int n);   // 1.2
+void ZerosToEnd(double* a, int n);          // 2 (стійко)
 
 int main() {
+    srand((unsigned)time(NULL));
+
     int n;
-    cout << "n = ";  cin >> n;
+    cout << "Enter array size n: ";
+    cin >> n;
 
     if (n <= 0) {
-        cout << "Incorrect n" << endl;
-        return 0;
+        cout << "Invalid size!" << endl;
+        return 1;
     }
 
-    double* a = new double[n];
+    double* a = nullptr;
 
-    cout << "Input elements:" << endl;
     Input(a, n);
 
-    cout << "Initial array:" << endl;
+    cout << "Original array:" << endl;
     Print(a, n);
 
-    double maxAbs = MaxAbsElement(a, n);
-    double sum = 0.0;
-    bool hasTwoPositives = Sum(a, n, sum);
+    int maxAbsIdx = MaxAbsIndex(a, n);
+    cout << "Max |a[i]| element: index = " << maxAbsIdx
+        << ", value = " << fixed << setprecision(2) << a[maxAbsIdx]
+        << ", |value| = " << fabs(a[maxAbsIdx]) << endl;
+
+    double sum = Sum(a, n);
+    cout << "Sum between 1st and 2nd positives: " << fixed << setprecision(2) << sum << endl;
 
     ZerosToEnd(a, n);
 
-    cout << endl << "Results:" << endl;
-    cout << "Max |a[i]| = " << fixed << setprecision(2) << maxAbs << endl;
-    if (hasTwoPositives)
-        cout << "Sum between first and second positive elements = "
-        << fixed << setprecision(2) << sum << endl;
-    else
-        cout << "There are less than two positive elements in the array." << endl;
-
-    cout << "Modified array:" << endl;
+    cout << "Modified array (zeros at the end):" << endl;
     Print(a, n);
 
     delete[] a;
     return 0;
 }
 
-void Input(double* a, int n) {
-    for (int i = 0; i < n; ++i) {
-        cout << "a[" << i << "] = ";
-        cin >> a[i];
+void Input(double*& a, int n) {
+    a = new double[n];
+    for (int i = 0; i < n; i++) {
+        a[i] = -5.0 + (rand() % 1000) / 100.0;
+        if (rand() % 10 == 0) a[i] = 0.0;
     }
 }
 
-void Print(const double* a, int n) {
+void Print(double* a, int n) {
     cout << fixed << setprecision(2);
-    for (int i = 0; i < n; ++i)
-        cout << setw(10) << a[i];
-    cout << endl;
-}
-
-double MaxAbsElement(const double* a, int n) {
-    double maxAbs = fabs(a[0]);
-    for (int i = 1; i < n; ++i) {
-        double val = fabs(a[i]);
-        if (val > maxAbs)
-            maxAbs = val;
+    for (int i = 0; i < n; i++) {
+        cout << setw(8) << a[i];
     }
-    return maxAbs;
+    cout << endl << endl;
 }
 
-bool Sum(const double* a, int n, double& sum) {
-    int first = -1, second = -1;
-    for (int i = 0; i < n; ++i) {
-        if (a[i] > 0) {
-            if (first == -1)
-                first = i;
-            else {
-                second = i;
-                break;
-            }
+int MaxAbsIndex(double* a, int n) {
+    if (n == 0) return -1;
+
+    int idx = 0;
+    double best = fabs(a[0]);
+
+    for (int i = 1; i < n; i++) {
+        double val = fabs(a[i]);
+        if (val > best) {
+            best = val;
+            idx = i;
         }
     }
+    return idx;
+}
 
-    if (first == -1 || second == -1) {
-        sum = 0.0;
-        return false;
+double Sum(double* a, int n) {
+    int firstPos = -1, secondPos = -1;
+
+    for (int i = 0; i < n; i++) {
+        if (a[i] > 0) { firstPos = i; break; }
     }
+    if (firstPos == -1) return 0.0;
 
-    sum = 0.0;
-    for (int i = first + 1; i < second; ++i)
-        sum += a[i];
+    for (int i = firstPos + 1; i < n; i++) {
+        if (a[i] > 0) { secondPos = i; break; }
+    }
+    if (secondPos == -1 || secondPos == firstPos + 1) return 0.0;
 
-    return true;
+    double sum = 0.0;
+    for (int i = firstPos + 1; i < secondPos; i++) sum += a[i];
+    return sum;
 }
 
 void ZerosToEnd(double* a, int n) {
-    double* tmp = new double[n];
+    double* temp = new double[n];
     int k = 0;
 
-    for (int i = 0; i < n; ++i)
-        if (a[i] != 0.0)
-            tmp[k++] = a[i];
+    for (int i = 0; i < n; i++) {
+        if (a[i] != 0.0) temp[k++] = a[i];
+    }
 
-    for (int i = 0; i < n; ++i)
-        if (a[i] == 0.0)
-            tmp[k++] = a[i];
+    for (int i = 0; i < n; i++) {
+        if (a[i] == 0.0) temp[k++] = a[i];
+    }
 
-    for (int i = 0; i < n; ++i)
-        a[i] = tmp[i];
+    for (int i = 0; i < n; i++) a[i] = temp[i];
 
-    delete[] tmp;
+    delete[] temp;
 }
